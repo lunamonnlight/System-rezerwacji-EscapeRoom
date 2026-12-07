@@ -1,0 +1,10 @@
+{% autoescape off %}Nowa rezerwacja #{{ booking.pk }} ({{ booking.get_source_display }}) – czeka na potwierdzenie w panelu.
+
+Pokój:    {{ room.name }}
+Termin:   {{ booking.slot.start|date:"l, j E Y" }}, {{ booking.slot.start|time:"H:i" }}
+Klient:   {{ booking.customer_name|default:booking.user.username }}
+Telefon:  {{ booking.customer_phone|default:"—" }}
+E-mail:   {{ booking.user.email|default:"—" }}
+Osób:     {{ booking.players_count }} · {{ booking.total_price|floatformat:0 }} zł (płatność na miejscu)
+Uwagi:    {{ booking.notes|default:"—" }}
+{% endautoescape %}

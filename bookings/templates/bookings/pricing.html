@@ -1,0 +1,42 @@
+{% extends "bookings/base.html" %}
+{% block title %}Cennik{% endblock %}
+{% block content %}
+<section class="hero" style="padding:64px 0 48px">
+  <div class="wrap">
+    <div class="kicker">Cennik</div>
+    <h1>Płacisz za grupę,<br>nie za osobę</h1>
+    <p class="lead">Cena bazowa obejmuje 2–5 graczy. Każda kolejna osoba to dopłata zgodna z cennikiem pokoju.</p>
+  </div>
+</section>
+<section>
+  <div class="wrap">
+    <div class="panel table-scroll">
+      <table class="prices">
+        <thead><tr><th>Pokój</th>{% for n in columns %}<th class="num">{{ n }} os.</th>{% endfor %}</tr></thead>
+        <tbody>
+          {% for room, cells in rows %}
+          <tr>
+            <td><a href="{% url 'web:room-detail' room.pk %}">{{ room.name }}</a> <span class="muted">· {{ room.duration_minutes }} min</span></td>
+            {% for price in cells %}<td class="num">{% if price %}{{ price|floatformat:0 }} zł{% else %}<span class="muted">—</span>{% endif %}</td>{% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="muted">Płatność: karta, gotówka, BLIK. Dla firm i szkół także przelew i faktura VAT.</p>
+  </div>
+</section>
+<section id="zasady" style="padding-top:0">
+  <div class="wrap">
+    <h2>Zasady rezerwacji</h2>
+    <ul class="rules">
+      <li><b>Godziny gry:</b> codziennie, start między {{ open_hour }}:00 a {{ last_hour }}:00.</li>
+      <li><b>Przyjdź 15 minut wcześniej.</b> Godzina rezerwacji to start gry.</li>
+      <li><b>Anulowanie</b> jest możliwe najpóźniej {{ cancel_hours }} h przed grą.</li>
+      <li><b>Dzieci poniżej {{ adult_age }} lat</b> grają tylko z osobą dorosłą.</li>
+      <li><b>Spóźnienie</b> może skrócić grę. Czas nie jest wtedy przedłużany.</li>
+      <li><b>Bez alkoholu i używek.</b> Nie robimy zdjęć w trakcie gry.</li>
+    </ul>
+  </div>
+</section>
+{% endblock %}

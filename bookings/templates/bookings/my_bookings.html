@@ -1,0 +1,31 @@
+{% extends "bookings/base.html" %}
+{% block title %}Moje rezerwacje{% endblock %}
+{% block content %}
+<section>
+  <div class="wrap" style="max-width:820px">
+    <h1>Moje rezerwacje</h1>
+    {% for b in bookings %}
+      <div class="panel booking-row">
+        <div>
+          <h3 style="margin:0">{{ b.slot.room.name }}</h3>
+          <div class="meta">
+            <span><b>{{ b.slot.start|date:"D, j E Y" }}, {{ b.slot.start|time:"H:i" }}</b></span>
+            <span>{{ b.players_count }} os.</span>
+            <span>{{ b.total_price|floatformat:0 }} zł</span>
+            <span class="status status-{{ b.status }}">{{ b.get_status_display }}</span>
+          </div>
+        </div>
+        <div>
+          {% if b.can_cancel %}
+            <form method="post" action="{% url 'web:booking-cancel' b.pk %}">{% csrf_token %}<button class="btn btn-danger btn-sm">Anuluj</button></form>
+          {% elif b.is_active %}
+            <small class="muted">Anulowanie tylko telefonicznie<br>(mniej niż {{ cancel_hours }} h do gry)</small>
+          {% endif %}
+        </div>
+      </div>
+    {% empty %}
+      <div class="panel"><p style="margin:0">Nie masz jeszcze rezerwacji. <a href="{% url 'web:home' %}#pokoje">Wybierz pokój →</a></p></div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

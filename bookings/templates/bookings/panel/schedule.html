@@ -1,0 +1,46 @@
+{% extends "bookings/panel/base.html" %}
+{% block title %}Harmonogram godzin{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Harmonogram godzin</h1>
+    <div class="muted">Godziny startu gier dla każdego pokoju. Z nich powstają terminy w kalendarzu i w widżecie (na {{ days_ahead }} dni do przodu).</div>
+  </div>
+  <form method="post" action="{% url 'panel:schedule-generate' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-primary">Utwórz terminy na {{ days_ahead }} dni</button></form>
+</div>
+
+<div class="grid-dash" style="grid-template-columns: 1fr 360px">
+  <div>
+    {% for r in rooms %}
+      <div class="card cal-row {% if room and r.pk == room.pk %}selected{% endif %}">
+        <div class="cal-room"><div class="thumb {{ r.theme }}" style="width:44px;height:44px;font-size:1.2rem">{{ r.icon }}</div></div>
+        <div class="cal-main">
+          <div class="cal-name"><a href="?pokoj={{ r.pk }}" style="color:inherit">{{ r.name }}</a> <span class="muted">· {{ r.duration_minutes }} min</span></div>
+          <div class="tiles">
+            {% for e in r.schedule.all %}
+              <span class="chip" title="{{ e.day_labels }}">{{ e.start_time|time:"H:i" }}{% if e.weekdays != "0123456" %}<small>{{ e.day_labels }}</small>{% endif %}
+                <form method="post" action="{% url 'panel:schedule-delete' e.pk %}" class="inline" onsubmit="return confirm('Usunąć {{ e.start_time|time:"H:i" }}? Wolne terminy o tej godzinie też znikną.')">{% csrf_token %}<button title="Usuń">×</button></form>
+              </span>
+            {% empty %}<span class="muted">Brak godzin.</span>{% endfor %}
+          </div>
+        </div>
+        <div class="cal-tools"><a class="btn btn-xs" href="?pokoj={{ r.pk }}">Dodaj</a></div>
+      </div>
+    {% endfor %}
+  </div>
+
+  {% if room %}
+  <div class="card" style="position:sticky; top:16px">
+    <h2>Dodaj godziny: {{ room.name }}</h2>
+    <form method="post" class="pform one">
+      {% csrf_token %}
+      <input type="hidden" name="pokoj" value="{{ room.pk }}">
+      <div class="pfield"><label for="id_times">{{ form.times.label }}</label>{{ form.times }}<div class="muted" style="font-size:.8rem">{{ form.times.help_text }}</div>{{ form.times.errors }}</div>
+      <div class="pfield"><label>{{ form.weekdays.label }}</label><div class="weekdays">{{ form.weekdays }}</div>{{ form.weekdays.errors }}</div>
+      <button class="btn btn-primary">Dodaj do harmonogramu</button>
+    </form>
+    <p class="muted" style="font-size:.82rem">Nowe godziny pojawią się w kalendarzu od razu po otwarciu danego dnia. Przycisk „Utwórz terminy” tworzy je hurtowo na {{ days_ahead }} dni.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

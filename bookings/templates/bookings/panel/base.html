@@ -1,0 +1,57 @@
+{% load static %}<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Tablica{% endblock %} · Panel pracownika</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'bookings/panel.css' %}?v=3">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <a class="logo" href="{% url 'panel:dashboard' %}"><i>PE</i>Panel pracownika</a>
+    <a class="side-link {% if active == 'dashboard' %}active{% endif %}" href="{% url 'panel:dashboard' %}"><span class="ico">⌂</span>Tablica</a>
+
+    <div class="side-section">Kalendarze</div>
+    <a class="side-link {% if active == 'calendar' %}active{% endif %}" href="{% url 'panel:calendar' %}"><span class="ico">▦</span>Wszystkie pokoje</a>
+    <a class="side-link" href="{% url 'panel:calendar' %}"><span class="ico">⌖</span>Olsztyn</a>
+    {% for r in nav_rooms %}
+      <a class="side-link {% if active == 'room' and active_room == r.pk %}active{% endif %} {% if not r.is_active %}inactive{% endif %}" href="{% url 'panel:calendar' %}?pokoj={{ r.pk }}"><span class="ico">♜</span>{{ r.name }}</a>
+    {% endfor %}
+
+    <div class="side-section">Dane firmy</div>
+    <a class="side-link {% if active == 'rooms' %}active{% endif %}" href="{% url 'panel:rooms' %}"><span class="ico">▣</span>Pokoje</a>
+    <a class="side-link {% if active == 'schedule' %}active{% endif %}" href="{% url 'panel:schedule' %}"><span class="ico">◷</span>Harmonogram godzin</a>
+    <a class="side-link {% if active == 'settings' %}active{% endif %}" href="{% url 'panel:settings' %}"><span class="ico">☰</span>Ustawienia oddziału</a>
+
+    <div class="side-section">Rezerwacje</div>
+    <a class="side-link {% if active == 'bookings' %}active{% endif %}" href="{% url 'panel:bookings' %}"><span class="ico">▤</span>Rezerwacje</a>
+    <a class="side-link" href="{% url 'panel:bookings' %}?status=pending"><span class="ico">⏳</span>Oczekujące{% if nav_pending %}<span class="count">{{ nav_pending }}</span>{% endif %}</a>
+
+    <div class="side-section">Sprzedaż online</div>
+    <a class="side-link {% if active == 'widget' %}active{% endif %}" href="{% url 'panel:widget' %}"><span class="ico">⧉</span>Widżet rezerwacji</a>
+    <a class="side-link" href="{% url 'web:home' %}" target="_blank"><span class="ico">↗</span>Strona klienta</a>
+
+    <div class="side-section">Opinie</div>
+    <a class="side-link {% if active == 'reviews' %}active{% endif %}" href="{% url 'panel:reviews' %}"><span class="ico">✎</span>Opinie</a>
+
+    <div class="side-section">Dokumenty i API</div>
+    <a class="side-link" href="{% url 'web:pricing' %}#zasady" target="_blank"><span class="ico">§</span>Regulamin</a>
+    <a class="side-link" href="/api/docs/" target="_blank"><span class="ico">{ }</span>API (Swagger)</a>
+    {% if user.is_staff %}<a class="side-link" href="{% url 'admin:index' %}"><span class="ico">⚙</span>Django admin</a>{% endif %}
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <span>👤 {{ user.get_full_name|default:user.username }}</span>
+      <form method="post" action="{% url 'web:logout' %}">{% csrf_token %}<button class="btn btn-xs">Wyloguj</button></form>
+    </div>
+    <div class="content">
+      {% for message in messages %}<div class="alert alert-{{ message.tags }}">{{ message }}</div>{% endfor %}
+      {% block content %}{% endblock %}
+    </div>
+  </div>
+</div>
+</body>
+</html>

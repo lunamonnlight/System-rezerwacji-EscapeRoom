@@ -1,0 +1,57 @@
+{% load static %}<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Escape Room Olsztyn{% endblock %} · Profesor Escape</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'bookings/site.css' %}">
+</head>
+<body>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="{% url 'web:home' %}">Profesor <span>Escape</span></a>
+    <nav class="nav-links">
+      <a href="{% url 'web:home' %}#pokoje">Pokoje</a>
+      <a href="{% url 'web:pricing' %}">Cennik</a>
+      <a href="{% url 'web:pricing' %}#zasady">Zasady</a>
+      {% if user.is_authenticated %}<a href="{% url 'web:my-bookings' %}">Moje rezerwacje</a>{% endif %}
+      {% if user.is_superuser or user.profile.role == "staff" %}<a href="{% url 'panel:dashboard' %}">Panel</a>{% endif %}
+    </nav>
+    <div class="nav-actions">
+      {% if user.is_authenticated %}
+        <span class="muted">{{ user.username }}</span>
+        <form method="post" action="{% url 'web:logout' %}">{% csrf_token %}<button class="btn btn-ghost btn-sm">Wyloguj</button></form>
+      {% else %}
+        <a class="btn btn-ghost btn-sm" href="{% url 'web:login' %}">Zaloguj</a>
+      {% endif %}
+      <a class="btn btn-sm" href="{% url 'web:home' %}#pokoje">Zarezerwuj</a>
+    </div>
+  </div>
+</header>
+
+{% if messages %}
+<div class="wrap">
+  {% for message in messages %}<div class="alert alert-{{ message.tags }}">{{ message }}</div>{% endfor %}
+</div>
+{% endif %}
+
+<main>{% block content %}{% endblock %}</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <div class="brand">Profesor <span>Escape</span></div>
+      <div>ul. Hugona Kołłątaja 5/325, 10-034 Olsztyn (Stare Miasto)</div>
+    </div>
+    <div>
+      <div>Codziennie 12:00–20:00</div>
+      <div>tel. 514 681 982 · profesorescape@gmail.com</div>
+      <div><a href="{% url 'web:privacy' %}">Polityka prywatności</a></div>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,63 @@
+{% extends "bookings/panel/base.html" %}
+{% block title %}Rezerwacje{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Rezerwacje</h1><span class="muted">{{ page.paginator.count }} wyników</span></div>
+
+<form class="filters" method="get">
+  <label>Szukaj<input type="search" name="q" value="{{ filters.q }}" placeholder="login, e-mail, uwagi"></label>
+  <label>Status
+    <select name="status"><option value="">wszystkie</option>
+      {% for value, label in statuses %}<option value="{{ value }}" {% if filters.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Pokój
+    <select name="pokoj"><option value="">wszystkie</option>
+      {% for r in rooms %}<option value="{{ r.pk }}" {% if filters.pokoj == r.pk|stringformat:'s' %}selected{% endif %}>{{ r.name }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Od<input type="date" name="od" value="{{ filters.od }}"></label>
+  <label>Do<input type="date" name="do" value="{{ filters.do }}"></label>
+  <button class="btn btn-primary">Filtruj</button>
+  <a class="btn" href="{% url 'panel:bookings' %}">Wyczyść</a>
+</form>
+
+<div class="table-wrap">
+<table class="tbl">
+  <thead><tr><th>#</th><th>Termin</th><th>Pokój</th><th>Klient</th><th class="num">Gracze</th><th class="num">Cena</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for b in page %}
+    <tr>
+      <td class="muted">{{ b.pk }}</td>
+      <td><a href="{% url 'panel:slot-detail' b.slot.pk %}">{{ b.slot.start|date:"d.m.Y H:i" }}</a></td>
+      <td>{{ b.slot.room.name }}</td>
+      <td>{{ b.customer_name|default:b.user.username }}<br><span class="muted" style="font-size:.8rem">{{ b.customer_phone|default:b.user.email }} · {{ b.get_source_display }}</span></td>
+      <td class="num">{{ b.players_count }}</td>
+      <td class="num">{{ b.total_price|floatformat:0 }} zł</td>
+      <td><span class="pill pill-{{ b.status }}">{{ b.get_status_display }}</span></td>
+      <td class="actions">
+        {% if b.status == 'pending' %}
+          <form class="inline" method="post" action="{% url 'panel:booking-action' b.pk 'potwierdz' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-xs btn-green">Potwierdź</button></form>
+        {% endif %}
+        {% if b.is_active %}
+          {% if b.slot.start < now %}
+          <form class="inline" method="post" action="{% url 'panel:booking-action' b.pk 'zrealizowana' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-xs">Zrealizowana</button></form>
+          {% endif %}
+          <form class="inline" method="post" action="{% url 'panel:booking-action' b.pk 'anuluj' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-xs btn-red">Anuluj</button></form>
+        {% endif %}
+      </td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="8" class="muted">Brak rezerwacji dla wybranych filtrów.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+{% if page.has_other_pages %}
+<div class="pager">
+  {% if page.has_previous %}<a class="btn btn-xs" href="?{{ querystring }}&strona={{ page.previous_page_number }}">← Poprzednia</a>{% endif %}
+  <span class="muted">Strona {{ page.number }} z {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}<a class="btn btn-xs" href="?{{ querystring }}&strona={{ page.next_page_number }}">Następna →</a>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

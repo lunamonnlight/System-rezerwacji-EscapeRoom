@@ -1,0 +1,61 @@
+{% extends "bookings/panel/base.html" %}
+{% block title %}Widżet rezerwacji{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Widżet rezerwacji</h1>
+    <div class="muted">Wklej kod na stronę firmy (np. na stronę pokoju albo „Rezerwacja”). Klient wybierze termin i zarezerwuje bez zakładania konta. Rezerwacje trafiają tu jako <b>oczekujące</b>.</div>
+  </div>
+</div>
+
+<div class="grid-dash" style="grid-template-columns: 420px 1fr">
+  <div>
+    <div class="card">
+      <h2>Ustawienia</h2>
+      <form method="get" class="pform one" id="wform">
+        <div class="pfield"><label for="pokoj">Pokój</label>
+          <select id="pokoj" name="pokoj" onchange="this.form.submit()">
+            <option value="">Wszystkie pokoje (klient wybiera)</option>
+            {% for r in rooms %}<option value="{{ r.pk }}" {% if room_id == r.pk|stringformat:'s' %}selected{% endif %}>{{ r.name }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="pfield"><label for="motyw">Motyw</label>
+          <select id="motyw" name="motyw" onchange="this.form.submit()">
+            <option value="ciemny" {% if theme == 'ciemny' %}selected{% endif %}>Ciemny</option>
+            <option value="jasny" {% if theme == 'jasny' %}selected{% endif %}>Jasny</option>
+          </select>
+        </div>
+        <div class="pfield"><label for="kolor">Kolor przycisków</label>
+          <input type="color" id="kolor" name="kolor" value="{{ color }}" onchange="this.form.submit()" style="height:38px;width:80px;padding:2px">
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Kod do wklejenia (zalecany)</h2>
+      <p class="muted" style="font-size:.85rem; margin-top:0">Skrypt sam dopasowuje wysokość ramki do zawartości.</p>
+      <textarea class="code" id="code-script" readonly rows="4">{{ script_code }}</textarea>
+      <button class="btn btn-primary btn-xs" onclick="copyCode('code-script', this)">Kopiuj kod</button>
+    </div>
+    <div class="card">
+      <h2>Wersja iframe</h2>
+      <p class="muted" style="font-size:.85rem; margin-top:0">Gdy strona nie pozwala wklejać skryptów (np. niektóre kreatory stron).</p>
+      <textarea class="code" id="code-iframe" readonly rows="4">{{ iframe_code }}</textarea>
+      <button class="btn btn-xs" onclick="copyCode('code-iframe', this)">Kopiuj kod</button>
+    </div>
+    <p class="muted" style="font-size:.82rem">Adres w kodzie to adres, pod którym działa ten serwer ({{ request.get_host }}). Po wdrożeniu na serwer firmy wygeneruj kod ponownie.</p>
+  </div>
+
+  <div class="card">
+    <h2>Podgląd</h2>
+    <iframe src="{{ iframe_src }}" title="Podgląd widżetu" style="width:100%; height:760px; border:1px solid var(--line); border-radius:10px"></iframe>
+  </div>
+</div>
+<script>
+  function copyCode(id, btn) {
+    var el = document.getElementById(id); el.select();
+    (navigator.clipboard ? navigator.clipboard.writeText(el.value) : Promise.resolve(document.execCommand("copy")))
+      .then(function () { var t = btn.textContent; btn.textContent = "Skopiowano ✓"; setTimeout(function () { btn.textContent = t; }, 1500); });
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "bookings/base.html" %}
+{% block title %}Rejestracja{% endblock %}
+{% block content %}
+<div class="wrap">
+  <div class="panel form-card">
+    <h2>Załóż konto</h2>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% for field in form %}
+        <div class="field">
+          {% if field.name == "accept_privacy" %}<label>{{ field }} {{ field.label }} <a href="{% url 'web:privacy' %}" target="_blank" rel="noopener">Polityka prywatności</a></label>
+          {% else %}<label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% endif %}
+          {% if field.help_text %}<div class="help">{{ field.help_text|safe }}</div>{% endif %}
+          {{ field.errors }}
+        </div>
+      {% endfor %}
+      <button class="btn" style="width:100%">Załóż konto</button>
+    </form>
+    <p class="muted">Masz już konto? <a href="{% url 'web:login' %}">Zaloguj się</a>.</p>
+  </div>
+</div>
+{% endblock %}

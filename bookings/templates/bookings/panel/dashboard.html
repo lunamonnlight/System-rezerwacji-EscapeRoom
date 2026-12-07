@@ -1,0 +1,53 @@
+{% extends "bookings/panel/base.html" %}
+{% block title %}Tablica{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Witaj, {{ user.first_name|default:user.username }}</h1>
+    <div class="muted">{{ today|date:"l, j E Y" }}{% if stats.pending %} · <a href="{% url 'panel:bookings' %}?status=pending">{{ stats.pending }} rezerwacji czeka na potwierdzenie</a>{% endif %}</div>
+  </div>
+</div>
+
+<div class="grid-dash">
+  <div>
+    {% for room in rooms %}
+      <div class="card room-row">
+        <div class="thumb {{ room.theme }}">{{ room.icon }}</div>
+        <div class="info">
+          <strong>{{ room.name }} <span class="muted" style="font-weight:400">(Olsztyn)</span></strong>
+          <div class="times">
+            {% for b in room.today_bookings %}<a href="{% url 'panel:calendar' %}?pokoj={{ room.pk }}" title="{{ b.user.username }}, {{ b.players_count }} os.">{{ b.slot.start|time:"H:i" }}</a>{% if not forloop.last %} | {% endif %}{% empty %}<span class="muted">Dziś brak rezerwacji</span>{% endfor %}
+          </div>
+          <a class="cal" href="{% url 'panel:calendar' %}?pokoj={{ room.pk }}">zobacz kalendarz</a>
+        </div>
+      </div>
+    {% empty %}
+      <div class="card">Brak aktywnych pokoi.</div>
+    {% endfor %}
+  </div>
+
+  <div class="card">
+    <div class="stats">
+      <div class="stat c-yellow"><b>{{ stats.games_today }}</b><span>Gry dzisiaj</span></div>
+      <div class="stat c-blue"><b>{{ stats.bookings_today }}</b><span>Rezerwacje z dzisiaj</span></div>
+      <div class="stat c-green"><b>{{ stats.reviews_today }}</b><span>Opinie dzisiaj</span></div>
+    </div>
+    <div class="legend">{% for line in chart.lines %}<span><i style="background:{{ line.color }}"></i>{{ line.name }}</span>{% endfor %}</div>
+    <svg class="chart" viewBox="0 0 600 195" role="img" aria-label="Wykres z ostatnich 7 dni">
+      {% for g in chart.grid %}
+        <line x1="40" x2="580" y1="{{ g.y }}" y2="{{ g.y }}" stroke="#e3e5ea"/>
+        <text x="32" y="{{ g.y }}" text-anchor="end" dominant-baseline="middle">{{ g.label }}</text>
+      {% endfor %}
+      {% for l in chart.labels %}
+        <line x1="{{ l.x }}" x2="{{ l.x }}" y1="20" y2="160" stroke="#eef0f3"/>
+        <text x="{{ l.x }}" y="185" text-anchor="middle">{{ l.text }}</text>
+      {% endfor %}
+      {% for line in chart.lines %}
+        <polyline points="{{ line.polyline }}" fill="none" stroke="{{ line.color }}" stroke-width="2.5" stroke-linejoin="round"/>
+        {% for p in line.points %}<circle cx="{{ p.0 }}" cy="{{ p.1 }}" r="4" fill="{{ line.color }}"/>{% endfor %}
+      {% endfor %}
+    </svg>
+    <p class="muted" style="font-size:.8rem; text-align:center; margin:4px 0 0">Ostatnie 7 dni</p>
+  </div>
+</div>
+{% endblock %}

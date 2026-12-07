@@ -1,0 +1,21 @@
+{% autoescape off %}Dzień dobry{% if booking.customer_name %} {{ booking.customer_name }}{% endif %},
+
+{% if event == "created" %}dziękujemy za rezerwację! Przyjęliśmy ją i wkrótce potwierdzimy.{% elif event == "confirmed" %}Twoja rezerwacja jest potwierdzona. Do zobaczenia!{% else %}Twoja rezerwacja została anulowana. Jeśli to pomyłka, zadzwoń do nas.{% endif %}
+
+Rezerwacja nr {{ booking.pk }}
+Pokój:        {{ room.name }}
+Termin:       {{ booking.slot.start|date:"l, j E Y" }}, godz. {{ booking.slot.start|time:"H:i" }}
+Czas gry:     {{ room.duration_minutes }} min
+Liczba osób:  {{ booking.players_count }}
+Cena:         {{ booking.total_price|floatformat:0 }} zł
+{% if event != "cancelled" %}
+PŁATNOŚĆ NA MIEJSCU – przed grą, kartą, gotówką lub BLIK-iem. Prosimy, żeby jedna osoba zapłaciła za całą grupę.
+
+Prosimy o przybycie ok. 15 minut przed godziną gry. Godzina rezerwacji to start gry,
+a spóźnienie może skrócić grę.
+Zmiana lub anulowanie rezerwacji: najpóźniej {{ cancel_hours }} h przed grą, telefonicznie: 514 681 982.
+{% endif %}
+Profesor Escape
+ul. Hugona Kołłątaja 5/325, 10-034 Olsztyn (Stare Miasto)
+tel. 514 681 982 · profesorescape@gmail.com
+{% endautoescape %}

@@ -1,0 +1,28 @@
+{% extends "bookings/base.html" %}
+{% block title %}Rezerwacja – {{ room.name }}{% endblock %}
+{% block content %}
+<div class="wrap">
+  <div class="panel form-card">
+    <a href="{% url 'web:room-detail' room.pk %}?dzien={{ slot.start|date:'Y-m-d' }}#terminy" class="muted">← Wróć do terminów</a>
+    <h2 style="margin-top:10px">{{ room.name }}</h2>
+    <p class="price" style="font-size:1.6rem">{{ slot.start|date:"l, j E" }} · {{ slot.start|time:"H:i" }}</p>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% for error in form.non_field_errors %}<div class="alert alert-error">{{ error }}</div>{% endfor %}
+      {% for field in form %}
+        <div class="field">
+          {% if field.field.widget.input_type == "checkbox" %}
+            <label>{{ field }} {{ field.label }}</label>
+          {% else %}
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+          {% endif %}
+          {% if field.help_text %}<div class="help">{{ field.help_text }}</div>{% endif %}
+          {{ field.errors }}
+        </div>
+      {% endfor %}
+      <button class="btn" style="width:100%">Rezerwuję</button>
+      <p class="muted" style="font-size:.85rem">Płatność na miejscu przed grą. Anulować możesz do 12 h przed startem w zakładce „Moje rezerwacje”.</p>
+    </form>
+  </div>
+</div>
+{% endblock %}

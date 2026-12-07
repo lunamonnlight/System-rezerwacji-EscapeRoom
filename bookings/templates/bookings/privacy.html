@@ -1,0 +1,42 @@
+{% extends "bookings/base.html" %}
+{% block title %}Polityka prywatności{% endblock %}
+{% block content %}
+<section>
+  <div class="wrap" style="max-width:820px">
+    <h1>Polityka prywatności</h1>
+    <p class="muted">Wersja robocza – przed użyciem w firmie sprawdź ją z osobą odpowiedzialną za RODO.</p>
+
+    <h3>1. Administrator danych</h3>
+    <p>Administratorem danych osobowych jest PROFESOR ESCAPE Sp. z o.o., ul. Hugona Kołłątaja 5/325, 10-034 Olsztyn.
+       Kontakt w sprawie danych: <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>, tel. 514 681 982.</p>
+
+    <h3>2. Jakie dane i po co</h3>
+    <ul>
+      <li><b>Imię i nazwisko, telefon, e-mail, liczba graczy, uwagi</b> – żeby przyjąć, potwierdzić i obsłużyć rezerwację
+          oraz skontaktować się w sprawie zmian (art. 6 ust. 1 lit. b RODO – wykonanie umowy).</li>
+      <li><b>Login i hasło konta</b> (jeśli zakładasz konto) – żeby zarządzać rezerwacjami online.</li>
+      <li><b>Dane do rozliczeń</b> (np. faktura) – obowiązki księgowe i podatkowe (art. 6 ust. 1 lit. c RODO).</li>
+    </ul>
+
+    <h3>3. Jak długo</h3>
+    <p>Dane rezerwacji przechowujemy przez czas potrzebny do jej obsługi i rozpatrzenia ewentualnych reklamacji,
+       a dane rozliczeniowe przez okres wymagany przepisami podatkowymi (zwykle 5 lat).</p>
+
+    <h3>4. Komu przekazujemy dane</h3>
+    <p>Nie sprzedajemy danych. Mogą je przetwarzać wyłącznie firmy, które świadczą nam usługi techniczne
+       (hosting, poczta e-mail, księgowość), na podstawie umów powierzenia.</p>
+
+    <h3>5. Twoje prawa</h3>
+    <p>Masz prawo dostępu do danych, ich sprostowania, usunięcia, ograniczenia przetwarzania, przeniesienia,
+       sprzeciwu oraz skargi do Prezesa Urzędu Ochrony Danych Osobowych (ul. Stawki 2, 00-193 Warszawa).
+       Podanie danych jest dobrowolne, ale bez nich nie przyjmiemy rezerwacji.</p>
+
+    <h3>6. Płatności</h3>
+    <p>Za grę płacisz na miejscu, przed jej rozpoczęciem. Nie zbieramy online danych kart płatniczych.</p>
+
+    <h3>7. Pliki cookies</h3>
+    <p>Strona i widżet rezerwacji używają tylko niezbędnych ciasteczek technicznych (sesja logowania, ochrona formularzy).
+       Nie używamy ciasteczek reklamowych ani analitycznych.</p>
+  </div>
+</section>
+{% endblock %}

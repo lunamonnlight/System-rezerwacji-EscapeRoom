@@ -1,0 +1,180 @@
+/* Strona klienta – ciemny, "filmowy" styl. Kolory w zmiennych, łatwo podmienić. */
+:root {
+  --bg: #0d0d10;
+  --bg-2: #16161c;
+  --card: #1c1c24;
+  --line: #2c2c38;
+  --text: #f2f0ea;
+  --muted: #a7a4b0;
+  --accent: #f5b301;      /* złoty – przyciski i akcenty */
+  --accent-ink: #141414;
+  --danger: #e5484d;
+  --ok: #3dd68c;
+  --radius: 14px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg); color: var(--text);
+  font: 16px/1.6 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+h1, h2, h3, .display {
+  font-family: "Bebas Neue", Impact, "Arial Narrow", sans-serif;
+  letter-spacing: .03em; font-weight: 400; line-height: 1.05; margin: 0 0 .4em;
+  text-transform: uppercase;
+}
+h1 { font-size: clamp(2.6rem, 7vw, 5rem); }
+h2 { font-size: clamp(2rem, 4.5vw, 3rem); }
+h3 { font-size: 1.7rem; }
+.wrap { width: min(1160px, 100% - 32px); margin-inline: auto; }
+.muted { color: var(--muted); }
+
+/* --- nawigacja --- */
+.nav { position: sticky; top: 0; z-index: 10; background: rgba(13,13,16,.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.nav .wrap { display: flex; align-items: center; gap: 24px; min-height: 68px; flex-wrap: wrap; }
+.brand { font-family: "Bebas Neue", Impact, sans-serif; font-size: 1.9rem; color: var(--text); letter-spacing: .05em; }
+.brand span { color: var(--accent); }
+.brand:hover { text-decoration: none; }
+.nav-links { display: flex; gap: 20px; flex-wrap: wrap; flex: 1; }
+.nav-links a { color: var(--text); font-weight: 500; }
+.nav-actions { display: flex; gap: 10px; align-items: center; }
+.nav-actions form { margin: 0; }
+
+/* --- przyciski --- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 12px 22px; border-radius: 999px; border: 2px solid var(--accent);
+  background: var(--accent); color: var(--accent-ink); font-weight: 700; text-transform: uppercase;
+  letter-spacing: .04em; font-size: .9rem; cursor: pointer; font-family: inherit;
+}
+.btn:hover { filter: brightness(1.08); text-decoration: none; }
+.btn-ghost { background: transparent; color: var(--text); border-color: var(--line); }
+.btn-ghost:hover { border-color: var(--accent); }
+.btn-sm { padding: 7px 14px; font-size: .78rem; }
+.btn-danger { background: transparent; color: var(--danger); border-color: var(--danger); }
+
+/* --- hero --- */
+.hero {
+  padding: 96px 0 80px; border-bottom: 1px solid var(--line);
+  background:
+    radial-gradient(900px 400px at 80% 0%, rgba(245,179,1,.16), transparent 60%),
+    radial-gradient(700px 400px at 0% 100%, rgba(229,72,77,.14), transparent 60%),
+    var(--bg);
+}
+.hero .kicker { color: var(--accent); font-weight: 700; letter-spacing: .2em; text-transform: uppercase; font-size: .85rem; }
+.hero p.lead { font-size: 1.2rem; color: var(--muted); max-width: 640px; }
+.hero-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
+.facts { display: flex; gap: 32px; flex-wrap: wrap; margin-top: 44px; }
+.fact b { display: block; font-family: "Bebas Neue", Impact, sans-serif; font-size: 2.4rem; color: var(--accent); font-weight: 400; line-height: 1; }
+.fact span { color: var(--muted); font-size: .9rem; }
+
+section { padding: 72px 0; }
+.section-head { display: flex; justify-content: space-between; align-items: end; gap: 16px; flex-wrap: wrap; margin-bottom: 28px; }
+
+/* --- karty pokoi --- */
+.rooms { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 22px; }
+.room-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; transition: transform .15s, border-color .15s; }
+.room-card:hover { transform: translateY(-3px); border-color: var(--accent); }
+.room-art { height: 180px; display: grid; place-items: center; font-size: 4.2rem; position: relative; color: rgba(255,255,255,.85); }
+.room-art .badge { position: absolute; top: 12px; left: 12px; }
+.room-body { padding: 20px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+.room-body h3 { margin: 0; }
+.room-body p { margin: 0; color: var(--muted); font-size: .95rem; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px 16px; color: var(--muted); font-size: .88rem; }
+.meta b { color: var(--text); font-weight: 600; }
+.room-foot { display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line); }
+.price { font-family: "Bebas Neue", Impact, sans-serif; font-size: 2rem; color: var(--accent); line-height: 1; }
+.price small { font-family: "Inter", sans-serif; font-size: .75rem; color: var(--muted); display: block; letter-spacing: 0; }
+
+.theme-horror  { background: linear-gradient(135deg, #3b0b10, #12060a 70%); }
+.theme-fantasy { background: linear-gradient(135deg, #1d3a2a, #2a1440 80%); }
+.theme-crime   { background: linear-gradient(135deg, #4a2a06, #141018 80%); }
+.theme-action  { background: linear-gradient(135deg, #3d3206, #0f1a2e 80%); }
+
+.badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; background: rgba(0,0,0,.55); color: var(--text); border: 1px solid rgba(255,255,255,.15); }
+.badge-accent { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag { font-size: .75rem; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.dots { letter-spacing: 2px; color: var(--accent); }
+.dots .off { color: var(--line); }
+
+/* --- zalety / kroki --- */
+.features { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
+.feature { background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
+.feature .ico { font-size: 1.8rem; color: var(--accent); }
+.feature h3 { font-size: 1.4rem; margin-top: 8px; }
+.feature p { margin: 0; color: var(--muted); font-size: .95rem; }
+
+/* --- strona pokoju --- */
+.room-hero { padding: 64px 0 48px; border-bottom: 1px solid var(--line); }
+.room-layout { display: grid; grid-template-columns: 1.4fr 1fr; gap: 32px; align-items: start; }
+@media (max-width: 860px) { .room-layout { grid-template-columns: 1fr; } }
+.room-layout > * { min-width: 0; }
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
+.panel + .panel { margin-top: 18px; }
+.info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 14px; margin: 20px 0; }
+.info-grid div { background: var(--bg-2); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+.info-grid small { display: block; color: var(--muted); font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; }
+.info-grid b { font-size: 1.1rem; }
+
+.days { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 16px; }
+.day { flex: 0 0 auto; text-align: center; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); color: var(--text); min-width: 62px; }
+.day small { display: block; color: var(--muted); font-size: .7rem; text-transform: uppercase; }
+.day b { font-size: 1.1rem; }
+.day.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.day.active small { color: var(--accent-ink); }
+.day:hover { text-decoration: none; border-color: var(--accent); }
+.slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; }
+.slot { text-align: center; padding: 12px 8px; border-radius: 10px; border: 1px solid var(--accent); color: var(--accent); font-weight: 700; font-size: 1.05rem; }
+.slot:hover { background: var(--accent); color: var(--accent-ink); text-decoration: none; }
+
+table.prices { width: 100%; border-collapse: collapse; }
+.prices th, .prices td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; }
+.prices th { color: var(--muted); font-weight: 500; font-size: .85rem; text-transform: uppercase; letter-spacing: .06em; }
+.prices td.num, .prices th.num { text-align: right; white-space: nowrap; }
+.table-scroll { overflow-x: auto; }
+
+.review { border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; margin: 14px 0; }
+.review p { margin: 0 0 4px; }
+
+/* --- formularze --- */
+.form-card { max-width: 520px; margin: 56px auto; }
+.field { margin-bottom: 16px; }
+.field label { display: block; font-weight: 600; margin-bottom: 6px; }
+.field input[type=text], .field input[type=password], .field input[type=email], .field input[type=number], .field select, .field textarea {
+  width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg-2); color: var(--text); font: inherit;
+}
+.field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid var(--accent); border-color: transparent; }
+.field input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--accent); vertical-align: middle; margin-right: 8px; }
+.field .help { color: var(--muted); font-size: .82rem; margin-top: 4px; }
+.field .help ul { margin: 4px 0; padding-left: 18px; }
+.errorlist { list-style: none; padding: 0; margin: 6px 0 0; color: var(--danger); font-size: .9rem; }
+
+.alert { padding: 14px 18px; border-radius: 10px; margin: 16px 0; border: 1px solid; }
+.alert-success { border-color: var(--ok); color: var(--ok); background: rgba(61,214,140,.08); }
+.alert-error, .alert-danger { border-color: var(--danger); color: var(--danger); background: rgba(229,72,77,.08); }
+.alert-info, .alert-warning { border-color: var(--accent); color: var(--accent); background: rgba(245,179,1,.08); }
+
+.booking-row { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; }
+.status { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; padding: 3px 10px; border-radius: 999px; border: 1px solid; }
+.status-pending { color: var(--accent); }
+.status-confirmed { color: var(--ok); }
+.status-cancelled { color: var(--danger); }
+.status-completed { color: var(--muted); }
+
+.rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; padding: 0; list-style: none; }
+.rules li { background: var(--bg-2); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+
+/* --- stopka --- */
+footer { border-top: 1px solid var(--line); padding: 40px 0; color: var(--muted); font-size: .9rem; }
+footer .wrap { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+
+@media (max-width: 640px) {
+  .nav .wrap { gap: 10px; padding: 10px 0; }
+  .nav-links { order: 3; flex: 1 1 100%; gap: 14px; font-size: .9rem; }
+  .hero { padding: 56px 0; }
+  section { padding: 48px 0; }
+  .rooms { grid-template-columns: 1fr; }
+}

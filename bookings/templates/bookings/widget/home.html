@@ -1,0 +1,46 @@
+{% extends "bookings/widget/base.html" %}
+{% block content %}
+{% if not locked_room %}
+  <div class="step">Krok 1 · Wybierz pokój</div>
+  <div class="rooms">
+    {% for r in rooms %}
+      <a class="room {% if room and r.pk == room.pk %}active{% endif %}" href="?{{ base_params }}&pokoj={{ r.pk }}&dzien={{ selected|date:'Y-m-d' }}">
+        <span class="art {{ r.theme }}">{{ r.icon }}</span>
+        <span><b>{{ r.name }}</b><small>{{ r.duration_minutes }} min · od {{ r.base_price|floatformat:0 }} zł</small></span>
+      </a>
+    {% endfor %}
+  </div>
+{% endif %}
+
+{% if room %}
+  <div class="box">
+    <h1>{{ room.name }}</h1>
+    <div class="facts">
+      <span>⏱ <b>{{ room.duration_minutes }} min</b></span>
+      <span>👥 <b>{{ room.min_players }}–{{ room.max_players }} os.</b></span>
+      <span>🎂 <b>{{ room.min_age }}+</b></span>
+      <span>💰 <b>od {{ room.base_price|floatformat:0 }} zł</b> za grupę do {{ room.included_players }} os.</span>
+      {% if room.has_actor %}<span>🎭 <b>z aktorem</b></span>{% endif %}
+    </div>
+    <div class="step">{% if locked_room %}Krok 1{% else %}Krok 2{% endif %} · Wybierz dzień i godzinę</div>
+    <div class="days">
+      {% for d in days %}
+        <a class="day {% if d == selected %}active{% endif %}" href="?{{ base_params }}&pokoj={{ room.pk }}&dzien={{ d|date:'Y-m-d' }}">
+          <small>{{ d|date:"D" }}</small><b>{{ d|date:"j" }}</b><small>{{ d|date:"M" }}</small>
+        </a>
+      {% endfor %}
+    </div>
+    {% if slots %}
+      <div class="times">
+        {% for s in slots %}<a class="time" href="{% url 'widget:book' s.pk %}?{{ base_params }}&pokoj={{ room.pk }}">{{ s.start|time:"H:i" }}</a>{% endfor %}
+      </div>
+    {% else %}
+      <p class="muted">Brak wolnych terminów w tym dniu – wybierz inny dzień.</p>
+    {% endif %}
+  </div>
+{% elif rooms %}
+  <p class="muted">Wybierz pokój, aby zobaczyć wolne terminy.</p>
+{% else %}
+  <p class="muted">Rezerwacja online jest chwilowo niedostępna.</p>
+{% endif %}
+{% endblock %}

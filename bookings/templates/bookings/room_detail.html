@@ -1,0 +1,70 @@
+{% extends "bookings/base.html" %}
+{% block title %}{{ room.name }}{% endblock %}
+{% block content %}
+<section class="room-hero {{ room.theme }}">
+  <div class="wrap">
+    <a href="{% url 'web:home' %}#pokoje" class="muted">← Wszystkie pokoje</a>
+    <h1 style="margin-top:12px">{{ room.name }}</h1>
+    <div class="tags">
+      {% if room.has_actor %}<span class="badge badge-accent">Z aktorem</span>{% endif %}
+      {% for tag in room.tags.all %}<span class="badge">{{ tag.name }}</span>{% endfor %}
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap room-layout">
+    <div>
+      <div class="panel">
+        <p style="font-size:1.1rem; margin-top:0">{{ room.description }}</p>
+        <div class="info-grid">
+          <div><small>Czas gry</small><b>{{ room.duration_minutes }} min</b></div>
+          <div><small>Gracze</small><b>{{ room.min_players }}–{{ room.max_players }}</b></div>
+          <div><small>Wiek</small><b>od {{ room.min_age }} lat</b></div>
+          <div><small>Trudność</small><b class="dots">{% for on in room.difficulty_dots %}<span class="{% if not on %}off{% endif %}">●</span>{% endfor %}</b></div>
+          {% if room.avg_rating %}<div><small>Ocena</small><b>★ {{ room.avg_rating|floatformat:1 }} ({{ room.reviews_total }})</b></div>{% endif %}
+        </div>
+      </div>
+
+      <div class="panel" id="terminy">
+        <h3>Wybierz termin</h3>
+        <div class="days">
+          {% for day in days %}
+            <a class="day {% if day == selected %}active{% endif %}" href="?dzien={{ day|date:'Y-m-d' }}#terminy">
+              <small>{{ day|date:"D" }}</small><b>{{ day|date:"j" }}</b><small>{{ day|date:"M" }}</small>
+            </a>
+          {% endfor %}
+        </div>
+        {% if slots %}
+          <div class="slots">
+            {% for slot in slots %}<a class="slot" href="{% url 'web:booking-create' slot.pk %}">{{ slot.start|time:"H:i" }}</a>{% endfor %}
+          </div>
+        {% else %}
+          <p class="muted">Brak wolnych terminów w tym dniu. Wybierz inny dzień albo zadzwoń: 514 681 982.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <aside>
+      <div class="panel">
+        <h3>Cena za grupę</h3>
+        <table class="prices">
+          <thead><tr><th>Gracze</th><th class="num">Cena</th></tr></thead>
+          <tbody>
+            {% for players, price in prices %}<tr><td>{{ players }} os.</td><td class="num"><b>{{ price|floatformat:0 }} zł</b></td></tr>{% endfor %}
+          </tbody>
+        </table>
+        <p class="muted" style="font-size:.85rem; margin-bottom:0">Cena obejmuje do {{ room.included_players }} osób. Każda kolejna osoba to +{{ room.extra_player_fee|floatformat:0 }} zł.</p>
+      </div>
+      {% if reviews %}
+      <div class="panel">
+        <h3>Opinie</h3>
+        {% for review in reviews %}
+          <div class="review"><p>{{ review.comment|default:"—" }}</p><small class="muted">★ {{ review.rating }}/5 · {{ review.user.username }}</small></div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </aside>
+  </div>
+</section>
+{% endblock %}

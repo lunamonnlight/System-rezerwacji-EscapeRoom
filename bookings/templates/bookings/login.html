@@ -1,0 +1,18 @@
+{% extends "bookings/base.html" %}
+{% block title %}Logowanie{% endblock %}
+{% block content %}
+<div class="wrap">
+  <div class="panel form-card">
+    <h2>Zaloguj się</h2>
+    <form method="post">
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="alert alert-error">Nieprawidłowy login lub hasło.</div>{% endif %}
+      <div class="field"><label for="id_username">Login</label>{{ form.username }}</div>
+      <div class="field"><label for="id_password">Hasło</label>{{ form.password }}</div>
+      <input type="hidden" name="next" value="{{ next }}">
+      <button class="btn" style="width:100%">Zaloguj</button>
+    </form>
+    <p class="muted">Nie masz konta? <a href="{% url 'web:register' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Załóż je w minutę</a>.</p>
+  </div>
+</div>
+{% endblock %}

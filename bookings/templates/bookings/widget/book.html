@@ -1,0 +1,42 @@
+{% extends "bookings/widget/base.html" %}
+{% block content %}
+<a href="{{ back_url }}" class="muted">← Zmień termin</a>
+<div class="box" style="margin-top:10px">
+  <div class="step">Ostatni krok · Twoje dane</div>
+  <h1>{{ room.name }}</h1>
+  <div class="facts"><span><b>{{ slot.start|date:"l, j E" }}, {{ slot.start|time:"H:i" }}</b></span><span>{{ room.duration_minutes }} min</span></div>
+
+  <form method="post" novalidate>
+    {% for error in form.non_field_errors %}<div class="alert">{{ error }}</div>{% endfor %}
+    {{ form.website }}
+    <div class="grid2">
+      {% for field in form %}{% if field.name in "customer_name customer_phone email players_count" %}
+        <div class="field">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+          {% if field.help_text %}<div class="help">{{ field.help_text }}</div>{% endif %}
+          {{ field.errors }}
+        </div>
+      {% endif %}{% endfor %}
+    </div>
+    <div class="field"><label for="{{ form.notes.id_for_label }}">{{ form.notes.label }}</label>{{ form.notes }}</div>
+    <div class="field"><label>{{ form.accept_rules }} {{ form.accept_rules.label }} (<a href="{% url 'web:pricing' %}#zasady" target="_blank" rel="noopener">zasady</a>)</label>{{ form.accept_rules.errors }}</div>
+    <div class="field"><label>{{ form.accept_privacy }} {{ form.accept_privacy.label }} <a href="{% url 'web:privacy' %}" target="_blank" rel="noopener">Polityka prywatności</a></label>{{ form.accept_privacy.errors }}</div>
+
+    <div class="summary">
+      <div><div class="muted" style="font-size:.8rem">Do zapłaty na miejscu</div><div class="price" id="price">—</div></div>
+    </div>
+    <button class="btn">Rezerwuję</button>
+    <p class="muted" style="font-size:.8rem">Przyjdź 15 minut przed godziną gry. Bezpłatna zmiana lub anulowanie do {{ cancel_hours }} h przed grą.</p>
+  </form>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  // Cena na żywo: tekst opcji ma postać „4 os. – 200 zł”.
+  (function () {
+    var select = document.getElementById("id_players_count"), out = document.getElementById("price");
+    function update() { var t = select.options[select.selectedIndex].text; out.textContent = t.split("–").pop().trim(); }
+    if (select) { select.addEventListener("change", update); update(); }
+  })();
+</script>
+{% endblock %}

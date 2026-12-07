@@ -1,0 +1,76 @@
+{% extends "bookings/panel/base.html" %}
+{% block title %}Kalendarz{% endblock %}
+{% block content %}
+<h1 style="margin-bottom:16px">Kalendarz</h1>
+
+<div class="card week-card">
+  <div class="week-head">
+    <div class="week-title">{{ day|date:"l, j E Y" }}{% if day == today %} <span class="muted">· dzisiaj</span>{% endif %}</div>
+    <div class="mode">
+      <span class="muted">Tryb:</span>
+      <div class="seg">
+        <a class="{% if mode == 'edycja' %}on{% endif %}" href="?dzien={{ day|date:'Y-m-d' }}&tryb=edycja{% if room_id %}&pokoj={{ room_id }}{% endif %}">Edycja</a>
+        <a class="{% if mode == 'blokowanie' %}on{% endif %}" href="?dzien={{ day|date:'Y-m-d' }}&tryb=blokowanie{% if room_id %}&pokoj={{ room_id }}{% endif %}">Blokowanie</a>
+      </div>
+      <a class="icon-btn" href="{% url 'panel:schedule' %}{% if room_id %}?pokoj={{ room_id }}{% endif %}" title="Harmonogram godzin">⚙</a>
+      <a class="icon-btn" href="?tryb={{ mode }}{% if room_id %}&pokoj={{ room_id }}{% endif %}" title="Dzisiaj">⟳</a>
+    </div>
+  </div>
+  <div class="week">
+    <a class="arrow" href="?dzien={{ prev_week|date:'Y-m-d' }}&tryb={{ mode }}{% if room_id %}&pokoj={{ room_id }}{% endif %}" title="Tydzień wcześniej">‹</a>
+    {% for d in week %}
+      <a class="wday {% if d == day %}on{% elif d < today %}past{% endif %}" href="?dzien={{ d|date:'Y-m-d' }}&tryb={{ mode }}{% if room_id %}&pokoj={{ room_id }}{% endif %}">
+        <b>{{ d|date:"j" }} {{ d|date:"M"|lower|slice:":3" }}</b><small>{{ d|date:"D"|lower }}</small>
+      </a>
+    {% endfor %}
+    <a class="arrow" href="?dzien={{ next_week|date:'Y-m-d' }}&tryb={{ mode }}{% if room_id %}&pokoj={{ room_id }}{% endif %}" title="Tydzień później">›</a>
+    <form method="get" class="datepick" title="Wybierz datę">
+      <input type="hidden" name="tryb" value="{{ mode }}">{% if room_id %}<input type="hidden" name="pokoj" value="{{ room_id }}">{% endif %}
+      <input type="date" name="dzien" value="{{ day|date:'Y-m-d' }}" onchange="this.form.submit()">
+    </form>
+  </div>
+</div>
+
+{% if mode == 'blokowanie' %}
+  <div class="alert alert-info">Tryb blokowania: kliknij wolną godzinę, żeby ją zablokować, albo zablokowaną, żeby ją odblokować.</div>
+{% endif %}
+
+{% for room in rooms %}
+  <div class="card cal-row">
+    <div class="cal-room">
+      <div class="thumb {{ room.theme }}" style="width:52px;height:52px;font-size:1.4rem">{{ room.icon }}</div>
+    </div>
+    <div class="cal-main">
+      <div class="cal-name">{{ room.name }} <span class="muted">| Olsztyn</span>{% if not room.is_active %} <span class="pill pill-blocked">wyłączony</span>{% endif %}</div>
+      <div class="tiles">
+        {% for slot in room.day_slots %}
+          {% if mode == 'blokowanie' and slot.state == 'free' or mode == 'blokowanie' and slot.state == 'blocked' %}
+            <form method="post" action="{% url 'panel:slot-toggle-block' slot.pk %}" class="inline">{% csrf_token %}
+              <input type="hidden" name="next" value="{{ request.get_full_path }}">
+              <button class="tile tile-{{ slot.state }}" title="{% if slot.state == 'free' %}Zablokuj{% else %}Odblokuj{% endif %}">{{ slot.start|time:"H:i" }}</button>
+            </form>
+          {% else %}
+            <a class="tile tile-{{ slot.state }}" href="{% url 'panel:slot-detail' slot.pk %}"
+               title="{% if slot.booking %}{{ slot.booking.customer_name|default:slot.booking.user.username }} · {{ slot.booking.players_count }} os. · {{ slot.booking.get_status_display }}{% elif slot.state == 'blocked' %}zablokowany{% elif slot.state == 'past' %}miniony{% else %}wolny – dodaj rezerwację{% endif %}">{{ slot.start|time:"H:i" }}</a>
+          {% endif %}
+        {% empty %}
+          <span class="muted">{% if room.has_schedule %}Brak terminów w tym dniu.{% else %}Pokój nie ma harmonogramu godzin – <a href="{% url 'panel:schedule' %}?pokoj={{ room.pk }}">dodaj godziny</a>.{% endif %}</span>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="cal-tools">
+      <a class="icon-btn sm" href="{% url 'panel:calendar' %}?pokoj={{ room.pk }}&dzien={{ day|date:'Y-m-d' }}&tryb={{ mode }}" title="Tylko ten pokój">👁</a>
+      <a class="icon-btn sm" href="{% url 'panel:schedule' %}?pokoj={{ room.pk }}" title="Harmonogram pokoju">⚙</a>
+    </div>
+  </div>
+{% endfor %}
+
+<div class="legend-row">
+  <span><i class="tile-dot tile-free"></i>wolny</span>
+  <span><i class="tile-dot tile-pending"></i>oczekująca</span>
+  <span><i class="tile-dot tile-confirmed"></i>potwierdzona</span>
+  <span><i class="tile-dot tile-completed"></i>zrealizowana</span>
+  <span><i class="tile-dot tile-blocked"></i>zablokowany</span>
+  <span><i class="tile-dot tile-past"></i>miniony</span>
+</div>
+{% endblock %}

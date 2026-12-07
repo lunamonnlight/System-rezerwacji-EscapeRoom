@@ -1,0 +1,30 @@
+{% extends "bookings/panel/base.html" %}
+{% block title %}Ustawienia oddziału{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Ustawienia oddziału</h1></div>
+
+<div class="card" style="max-width:720px">
+  <h2>Ustawienia kalendarza</h2>
+  <form method="post" class="pform one" novalidate>
+    {% csrf_token %}
+    {% for field in form %}
+      <div class="pfield">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+        {% if field.help_text %}<div class="muted" style="font-size:.8rem">{{ field.help_text }}</div>{% endif %}
+        {{ field.errors }}
+      </div>
+    {% endfor %}
+    <div><button class="btn btn-primary">Zapisz</button></div>
+  </form>
+</div>
+
+<div class="card" style="max-width:720px">
+  <h2>Stałe reguły</h2>
+  <div class="kv">
+    {% for label, value, key in rules %}
+      <div>{{ label }}<br><code>{{ key }}</code></div><div style="text-align:right"><strong>{{ value }}</strong></div>
+    {% endfor %}
+  </div>
+  <p class="muted" style="margin-bottom:0">Te wartości zmienia się w pliku <code>config/settings.py</code>. Ceny i czas gry ustawiasz osobno dla każdego pokoju w zakładce „Pokoje”.</p>
+</div>
+{% endblock %}

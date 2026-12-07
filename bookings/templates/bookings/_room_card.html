@@ -1,0 +1,21 @@
+<article class="room-card">
+  <a class="room-art {{ room.theme }}" href="{% url 'web:room-detail' room.pk %}" aria-label="{{ room.name }}">
+    <span>{{ room.icon }}</span>
+    {% if room.has_actor %}<span class="badge badge-accent">Z aktorem</span>{% endif %}
+  </a>
+  <div class="room-body">
+    <h3><a href="{% url 'web:room-detail' room.pk %}" style="color:inherit">{{ room.name }}</a></h3>
+    <div class="meta">
+      <span>⏱ <b>{{ room.duration_minutes }} min</b></span>
+      <span>👥 <b>{{ room.min_players }}–{{ room.max_players }} os.</b></span>
+      <span>🎂 <b>{{ room.min_age }}+</b></span>
+      <span class="dots" title="Trudność {{ room.difficulty }}/5">{% for on in room.difficulty_dots %}<span class="{% if not on %}off{% endif %}">●</span>{% endfor %}</span>
+    </div>
+    <p>{{ room.description|truncatewords:22 }}</p>
+    <div class="tags">{% for tag in room.tags.all %}<span class="tag">{{ tag.name }}</span>{% endfor %}</div>
+    <div class="room-foot">
+      <div class="price">od {{ room.base_price|floatformat:0 }} zł<small>za grupę do {{ room.included_players }} osób</small></div>
+      <a class="btn btn-sm" href="{% url 'web:room-detail' room.pk %}">Rezerwuj</a>
+    </div>
+  </div>
+</article>

@@ -1,0 +1,13 @@
+{% extends "bookings/widget/base.html" %}
+{% block content %}
+<div class="box" style="text-align:center; padding:28px 18px">
+  <div class="ok-icon" style="margin:0 auto 12px">✓</div>
+  <h1>Dziękujemy, {{ booking.customer_name|default:"do zobaczenia" }}!</h1>
+  <p>Przyjęliśmy rezerwację <b>#{{ booking.pk }}</b>:<br>
+    <b>{{ booking.slot.room.name }}</b>, {{ booking.slot.start|date:"l, j E" }}, godz. {{ booking.slot.start|time:"H:i" }}<br>
+    {{ booking.players_count }} os. · {{ booking.total_price|floatformat:0 }} zł</p>
+  <p><b>Płatność na miejscu</b> przed grą: karta, gotówka lub BLIK.</p>
+  <p class="muted">Potwierdzenie wyślemy e-mailem. Przyjdź 15 minut wcześniej.</p>
+  <a class="btn" style="max-width:280px" href="{{ again_url }}">Zarezerwuj kolejny pokój</a>
+</div>
+{% endblock %}

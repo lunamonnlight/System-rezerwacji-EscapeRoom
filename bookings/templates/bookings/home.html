@@ -1,0 +1,57 @@
+{% extends "bookings/base.html" %}
+{% block title %}Escape Room Olsztyn{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="wrap">
+    <div class="kicker">Escape room · Olsztyn · Stare Miasto</div>
+    <h1>Będzie epicko.<br>Macie 60 minut.</h1>
+    <p class="lead">Zamknięte drzwi, zagadki i zegar, który nie czeka. Wybierz misję, zbierz ekipę od 2 do 6 osób i sprawdź, czy wyjdziecie na czas.</p>
+    <div class="hero-actions">
+      <a class="btn" href="#pokoje">Wybierz misję</a>
+      <a class="btn btn-ghost" href="{% url 'web:pricing' %}">Cennik</a>
+    </div>
+    <div class="facts">
+      <div class="fact"><b>{{ rooms|length }}</b><span>pokoi do wyboru</span></div>
+      <div class="fact"><b>2–6</b><span>graczy w drużynie</span></div>
+      <div class="fact"><b>12–20</b><span>otwarte codziennie</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="pokoje">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <h2>Wybierz swoją misję</h2>
+        <p class="muted" style="margin:0">Cena jest za całą grupę, nie za osobę.</p>
+      </div>
+    </div>
+    <div class="rooms">
+      {% for room in rooms %}{% include "bookings/_room_card.html" %}{% empty %}<p class="muted">Brak aktywnych pokoi. Uruchom <code>python manage.py seed_demo</code>.</p>{% endfor %}
+    </div>
+  </div>
+</section>
+
+<section style="background:var(--bg-2); border-top:1px solid var(--line); border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <h2>Dla kogo?</h2>
+    <div class="features">
+      <div class="feature"><div class="ico">◎</div><h3>Ze znajomymi</h3><p>Godzina wspólnego kombinowania i dużo śmiechu po wyjściu.</p></div>
+      <div class="feature"><div class="ico">✶</div><h3>Urodziny</h3><p>Dla dzieci od 12 lat i dorosłych. Kilka pokoi naraz dla większych grup.</p></div>
+      <div class="feature"><div class="ico">▲</div><h3>Szkoły</h3><p>Wycieczki klasowe z ceną grupową i opiekunem na miejscu.</p></div>
+      <div class="feature"><div class="ico">■</div><h3>Firmy</h3><p>Integracja zespołu i faktura VAT.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Twoje bezpieczeństwo</h2>
+    <div class="features">
+      <div class="feature"><h3>Drzwi nie są zamknięte</h3><p>W każdej chwili możecie wyjść. W pokoju jest też przycisk bezpieczeństwa.</p></div>
+      <div class="feature"><h3>Mistrz gry czuwa</h3><p>Pełny monitoring i podpowiedzi, gdy utkniecie.</p></div>
+      <div class="feature"><h3>Przyjdź 15 min wcześniej</h3><p>Godzina rezerwacji to start gry. Przed nią jest krótkie wprowadzenie.</p></div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends "bookings/panel/base.html" %}
+{% block title %}Termin {{ slot.start|date:"d.m H:i" }}{% endblock %}
+{% block content %}
+<a href="{{ back_url }}">← Wróć do kalendarza</a>
+<div class="page-head" style="margin-top:8px">
+  <div>
+    <h1>{{ room.name }}</h1>
+    <div class="muted">{{ slot.start|date:"l, j E Y" }} · {{ slot.start|time:"H:i" }}–{{ slot.end|time:"H:i" }}</div>
+  </div>
+  <span class="tile tile-{{ slot.state }}" style="cursor:default">{{ slot.start|time:"H:i" }}</span>
+</div>
+
+{% if booking %}
+  <div class="card" style="max-width:720px">
+    <h2>Rezerwacja #{{ booking.pk }} <span class="pill pill-{{ booking.status }}">{{ booking.get_status_display }}</span></h2>
+    <div class="kv">
+      <div>Klient</div><div><b>{{ booking.customer_name|default:booking.user.get_full_name|default:booking.user.username }}</b></div>
+      <div>Telefon</div><div>{% if booking.customer_phone %}<a href="tel:{{ booking.customer_phone }}">{{ booking.customer_phone }}</a>{% else %}—{% endif %}</div>
+      <div>E-mail</div><div>{% if contact_email %}<a href="mailto:{{ contact_email }}">{{ contact_email }}</a>{% else %}—{% endif %}</div>
+      <div>Gracze</div><div>{{ booking.players_count }} os.</div>
+      <div>Cena</div><div><b>{{ booking.total_price|floatformat:0 }} zł</b></div>
+      <div>Uwagi</div><div>{{ booking.notes|default:"—" }}</div>
+      <div>Źródło</div><div>{{ booking.get_source_display }} · {{ booking.created_at|date:"d.m.Y H:i" }}</div>
+    </div>
+    <div style="display:flex; gap:8px; margin-top:14px; flex-wrap:wrap">
+      {% if booking.status == 'pending' %}
+        <form class="inline" method="post" action="{% url 'panel:booking-action' booking.pk 'potwierdz' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-green">Potwierdź</button></form>
+      {% endif %}
+      {% if booking.is_active %}
+        {% if is_past %}<form class="inline" method="post" action="{% url 'panel:booking-action' booking.pk 'zrealizowana' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn">Zrealizowana</button></form>{% endif %}
+        <form class="inline" method="post" action="{% url 'panel:booking-action' booking.pk 'anuluj' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ back_url }}"><button class="btn btn-red">Anuluj rezerwację</button></form>
+      {% endif %}
+    </div>
+  </div>
+{% elif form %}
+  <div class="card" style="max-width:720px">
+    <h2>Nowa rezerwacja (telefon / recepcja)</h2>
+    <form method="post" novalidate class="pform">
+      {% csrf_token %}
+      {% for error in form.non_field_errors %}<div class="alert alert-error">{{ error }}</div>{% endfor %}
+      {% for field in form %}
+        <div class="pfield {% if field.name == 'notes' %}wide{% endif %}">
+          {% if field.field.widget.input_type == "checkbox" %}<label>{{ field }} {{ field.label }}</label>
+          {% else %}<label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% endif %}
+          {{ field.errors }}
+        </div>
+      {% endfor %}
+      <div class="wide" style="display:flex; gap:8px">
+        <button class="btn btn-primary">Zapisz rezerwację</button>
+      </div>
+    </form>
+    <hr style="border:0; border-top:1px solid var(--line); margin:18px 0">
+    <form method="post" action="{% url 'panel:slot-toggle-block' slot.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ back_url }}"><button class="btn">Zablokuj ten termin</button></form>
+  </div>
+{% elif slot.state == 'blocked' %}
+  <div class="card" style="max-width:720px">
+    <p>Termin jest zablokowany i nie można go zarezerwować.</p>
+    <form method="post" action="{% url 'panel:slot-toggle-block' slot.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-primary">Odblokuj termin</button></form>
+  </div>
+{% else %}
+  <div class="card" style="max-width:720px"><p class="muted" style="margin:0">Termin minął bez rezerwacji.</p></div>
+{% endif %}
+{% endblock %}
